@@ -2,7 +2,7 @@ name: 오프라인 검증
 
 on:
   push:
-    branches: [master, docs/readme-preview]
+    branches: [master]
   pull_request:
     branches: [master]
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
       - run: make test
 
   capture:
-    if: github.ref == 'refs/heads/docs/readme-preview' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
