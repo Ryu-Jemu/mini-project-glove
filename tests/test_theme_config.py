@@ -100,20 +100,18 @@ def test_app_title_constant() -> None:
 
 
 def test_rulebook_url_points_at_a_branch_that_has_the_pdf() -> None:
-    """주소에 브랜치 이름이 박혀 있다.
-
-    한동안 main 을 가리켰는데 그 브랜치는 PDF 가 없는 별개 프로젝트라 사이드바의
-    "원문 PDF 열기" 가 404 였다. 아무도 이걸 잡지 못했다.
-    """
+    """기본 브랜치에서 사이드바의 규칙집 링크와 파일명이 일치한다."""
     import sys
-    from pathlib import Path
+    from urllib.parse import unquote, urlsplit
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ui"))
+    sys.path.insert(0, str(ROOT / "ui"))
     import service
 
-    assert "/blob/develop/" in service.RULEBOOK_URL
-    assert service.RULEBOOK_URL.endswith(".pdf")
-    assert "/blob/main/" not in service.RULEBOOK_URL
+    branch_marker = "/blob/master/"
+    path = unquote(urlsplit(service.RULEBOOK_URL).path)
+    assert branch_marker in path
+    linked_pdf = ROOT / path.split(branch_marker, 1)[1]
+    assert linked_pdf.is_file() and linked_pdf.suffix == ".pdf"
 
 
 def test_rulebook_url_is_overridable_by_secret(monkeypatch) -> None:
